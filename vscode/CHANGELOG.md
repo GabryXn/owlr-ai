@@ -2,8 +2,39 @@
 
 ## Unreleased
 
+- Project Map shows the last scan time and selected AI model. Open **AI scan
+  history** for completed reviews, their duration and the total token count
+  when the provider reports usage for every request.
+  The local history survives a map reset.
+- Choose **Reset Project Map…** from the Scan menu to clear saved scan
+  decisions for one repository or the entire workspace. Manual settings
+  are preserved. You can start a fresh setup when ready.
+- AI-Assisted Scan now lists Codex, Claude Code and Gemini, shows the connection
+  for each and explains disabled options. Owlr can use the native executables
+  in the Codex and Claude Code editor extensions.
+- Scan with Gemini using the Antigravity backend installed by the Google
+  extension, Antigravity CLI, Gemini CLI or a compatible editor model.
+  If only Antigravity Desktop is available, Owlr prepares each message
+  for you to send.
+- Owlr automatically removes verified scan conversations from local
+  Antigravity history when using `agy`. The scan reports any uncertainty
+  about cleanup.
+- Playback status-bar controls (typing speed, pause/resume and skip) now expose descriptive screen reader labels that update with the current speed and pause state.
 - Ignore `fetch(...)` examples inside JavaScript and TypeScript comments and
   string literals when scanning client API calls in Project Map.
+
+## 0.1.30 - 2026-12-19
+
+### Fixed
+
+- `owlr map` now rejects an unknown `--format` or `--view` value with the
+  accepted choices before it checks the setup, lists files or writes `--out`.
+- Mermaid ER diagrams show tables such as `order-items` and
+  `n_order_2ditems` as separate entities instead of merging them into one.
+- Project Map now reads SQL enum values such as `'can''t'` as a single value, `can't`.
+
+Platform packages include Owlr CLI 0.1.9. If you use the universal extension,
+update your separately installed CLI to 0.1.9 to get these fixes.
 
 ## 0.1.29 - 2026-12-18
 

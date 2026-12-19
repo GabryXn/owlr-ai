@@ -64,13 +64,16 @@ use std::{
 };
 
 const DATABASE: &str = "database";
+const FORMATS: &[&str] = &["json", "mermaid", "inventory"];
 
 const USAGE: &str = "Usage: owlr map [ROOT] [--format json|mermaid|inventory] [--view all|architecture|data|pages] [--out FILE]
        owlr map [ROOT] --assist-plan [--incremental | --peer ROOT ...]
        owlr map ROOT --workspace-plan --peer ROOT [--peer ROOT ...]
        owlr map ROOT --workspace-assist --peer ROOT ... --agent AGENT --model MODEL --plan-id ID
-       owlr map [ROOT] --assist --agent codex|claude-code --model MODEL [--effort LEVEL] --plan-id ID [--incremental] [--workspace-context JSON]
+       owlr map [ROOT] --assist --agent codex|claude-code|gemini|antigravity-cli --model MODEL [--effort LEVEL] --plan-id ID [--incremental] [--workspace-context JSON]
        owlr map [ROOT] --scan-status
+       owlr map ROOT --reset-plan [--peer ROOT ...]
+       owlr map ROOT --reset-map --plan-id ID [--peer ROOT ...]
        owlr map [ROOT] --check-config
        owlr map diff OLD.json NEW.json [--format text|json]
 
@@ -345,7 +348,8 @@ pub fn run(args: &[&str]) -> Result<(), String> {
             "--view" => view = rest.next().copied().ok_or(USAGE)?,
             "--out" => out = Some(rest.next().copied().ok_or(USAGE)?),
             "--check-config" => check = true,
-            "--scan-status" | "--assist-plan" | "--assist" | "--assist-efforts" | "--workspace-plan" | "--workspace-assist" => {
+            "--scan-status" | "--assist-plan" | "--assist" | "--assist-efforts" | "--assist-models"
+            | "--workspace-plan" | "--workspace-assist" | "--reset-plan" | "--reset-map" => {
                 if setup.action.replace(arg).is_some() { return Err(USAGE.to_string()); }
             }
             "--model" if setup.model.is_none() => setup.model = Some(rest.next().copied().ok_or(USAGE)?),
@@ -363,6 +367,11 @@ pub fn run(args: &[&str]) -> Result<(), String> {
             _ => return Err(USAGE.to_string()),
         }
     }
+    // A typo is reported before the setup check, the inventory or a scan.
+    if !FORMATS.contains(&format) {
+        return Err(format!("unknown format {format}: expected {}", FORMATS.join(", ")));
+    }
+    mermaid::check_view(view)?;
     let root = Path::new(root.unwrap_or("."));
     if setup != assistance::Options::default() {
         if check || out.is_some() || format != "json" || view != "all" { return Err(USAGE.to_string()); }
